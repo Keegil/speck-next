@@ -29,6 +29,11 @@ const MARKER = path.join(".claude", "speck-next.json");
 const BASE_REPORTED_PATHS = [...SURFACE, MARKER, "map.md", "product.md"];
 const STALE_SKILL = path.join(".claude", "skills", "independent-review");
 const PRESERVE_ROOT_PREFIX = ".speck-next-preserved";
+const MANAGED_AGENTS_BLOCKS = [
+  ["<!-- BEGIN:nextjs-agent-rules -->", "<!-- END:nextjs-agent-rules -->"],
+  ["<!-- BEGIN:nextjs-agent-feedback -->", "<!-- END:nextjs-agent-feedback -->"],
+];
+const MANAGED_AGENTS_PREFIX_RE = /<!--\s*(?:BEGIN|END)\s*:\s*nextjs-agent-|<!--\s*NEXT-AGENTS-MD-/i;
 const NULL_DEVICE = process.platform === "win32" ? "NUL" : "/dev/null";
 const REPORT_TIMEOUT_MS = 10000;
 const GENERATED_FILE_MODE = 0o644;
@@ -523,7 +528,104 @@ function surfaceManifest(root) {
   return files.sort();
 }
 
-function surfaceDigest(root, manifest) {
+function inspectManagedAgentsBlocks(rawBytes) {
+  const hasAnyMarkerPrefix = MANAGED_AGENTS_PREFIX_RE.test(rawBytes.toString("latin1"));
+  if (!hasAnyMarkerPrefix) {
+    return {
+      blocks: [],
+      remainderNonEmpty: rawBytes.length > 0 && rawBytes.toString("utf8").trim().length > 0,
+      malformed: false,
+    };
+  }
+  let text;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(rawBytes);
+  } catch {
+    return { blocks: [], remainderNonEmpty: true, malformed: true };
+  }
+  const normalized = text.replace(/\r\n|\r/g, "\n");
+  const spans = [];
+  for (const [startMarker, endMarker] of MANAGED_AGENTS_BLOCKS) {
+    const firstStart = normalized.indexOf(startMarker);
+    const firstEnd = normalized.indexOf(endMarker);
+    if (firstStart === -1 && firstEnd === -1) continue;
+    if (firstStart === -1 || firstEnd === -1 || firstEnd < firstStart)
+      return { blocks: [], remainderNonEmpty: true, malformed: true };
+    if (normalized.indexOf(startMarker, firstStart + startMarker.length) !== -1 ||
+        normalized.indexOf(endMarker, firstEnd + endMarker.length) !== -1)
+      return { blocks: [], remainderNonEmpty: true, malformed: true };
+    const interior = normalized.slice(firstStart + startMarker.length, firstEnd);
+    if (MANAGED_AGENTS_PREFIX_RE.test(interior))
+      return { blocks: [], remainderNonEmpty: true, malformed: true };
+    spans.push({ start: firstStart, end: firstEnd + endMarker.length });
+  }
+  spans.sort((left, right) => left.start - right.start);
+  for (let index = 1; index < spans.length; index += 1) {
+    if (spans[index].start < spans[index - 1].end)
+      return { blocks: [], remainderNonEmpty: true, malformed: true };
+  }
+  let cursor = 0;
+  let remainder = "";
+  const blocks = [];
+  for (const span of spans) {
+    remainder += normalized.slice(cursor, span.start);
+    blocks.push(normalized.slice(span.start, span.end));
+    cursor = span.end;
+  }
+  remainder += normalized.slice(cursor);
+  if (MANAGED_AGENTS_PREFIX_RE.test(remainder))
+    return { blocks: [], remainderNonEmpty: true, malformed: true };
+  return { blocks, remainderNonEmpty: remainder.trim().length > 0, malformed: false };
+}
+
+function snapshotAgentsSelection() {
+  const pathState = snapshotPathState("AGENTS.md");
+  const rootState = snapshotRoot("AGENTS.md", "file");
+  let logicalBytes = null;
+  if (pathState.state === "file") {
+    logicalBytes = pathState.bytes;
+  } else if (rootState.state === "linked-file") {
+    logicalBytes = fs.readFileSync(ensureTargetRelative("AGENTS.md"));
+  }
+  return { pathState, rootState, logicalBytes };
+}
+
+function targetManagedAgentsPlan(isInstall) {
+  const selectionBefore = snapshotAgentsSelection();
+  if (selectionBefore.pathState.state === "missing") {
+    return { suffix: Buffer.alloc(0), selectionBefore };
+  }
+  if (isInstall && selectionBefore.pathState.state !== "file") {
+    transactionError("refusing: AGENTS.md already exists and is not a local framework-managed file. Nothing was touched.");
+  }
+  if (selectionBefore.logicalBytes === null) {
+    return { suffix: Buffer.alloc(0), selectionBefore };
+  }
+  const inspected = inspectManagedAgentsBlocks(selectionBefore.logicalBytes);
+  if (inspected.malformed)
+    transactionError("refusing: AGENTS.md contains an unclosed, truncated, duplicate, or overlapping managed framework block marker; repair its markers before continuing. Nothing was touched.");
+  if (isInstall && (!inspected.blocks.length || inspected.remainderNonEmpty))
+    transactionError("refusing: AGENTS.md already carries custom agent instructions. Nothing was touched.");
+  if (!inspected.blocks.length)
+    return { suffix: Buffer.alloc(0), selectionBefore };
+  return {
+    suffix: Buffer.from("\n" + inspected.blocks.join("\n\n") + "\n", "utf8"),
+    selectionBefore,
+  };
+}
+
+function canInstallTargetInstructions(targetDir) {
+  if (entryExists(path.join(targetDir, "CLAUDE.md")) || entryExists(path.join(targetDir, MARKER)))
+    return false;
+  const agentsPath = path.join(targetDir, "AGENTS.md");
+  const stat = lstatOptional(agentsPath);
+  if (!stat) return true;
+  if (stat.isSymbolicLink() || !stat.isFile()) return false;
+  const inspected = inspectManagedAgentsBlocks(fs.readFileSync(agentsPath));
+  return !inspected.malformed && inspected.blocks.length > 0 && !inspected.remainderNonEmpty;
+}
+
+function surfaceDigest(root, manifest, agentsManagedSuffix = Buffer.alloc(0)) {
   const digest = crypto.createHash("sha256");
   for (const relative of manifest) {
     const parts = relative.split(path.sep);
@@ -538,9 +640,16 @@ function surfaceDigest(root, manifest) {
     const leaf = fs.lstatSync(absolute);
     if (!leaf.isFile() || leaf.isSymbolicLink())
       transactionError(`refusing: the staged method file ${normalizedRelative(relative)} is not a local regular file. Nothing was touched.`);
+    let contentBytes = fs.readFileSync(absolute);
+    if (relative === "AGENTS.md" && agentsManagedSuffix.length > 0) {
+      if (contentBytes.length < agentsManagedSuffix.length ||
+          !contentBytes.subarray(contentBytes.length - agentsManagedSuffix.length).equals(agentsManagedSuffix))
+        transactionError("refusing: staged AGENTS.md did not preserve its managed framework block. Nothing was touched.");
+      contentBytes = contentBytes.subarray(0, contentBytes.length - agentsManagedSuffix.length);
+    }
     digest.update(relative.split(path.sep).join("/"));
     digest.update("\0");
-    digest.update(fs.readFileSync(absolute));
+    digest.update(contentBytes);
     digest.update("\0");
   }
   return digest.digest("hex");
@@ -565,18 +674,24 @@ function verifyCodexAdapter(root, adapter, phase) {
   }
 }
 
-function desiredWrites(markerBytes) {
+function desiredWrites(markerBytes, isInstall = false) {
   const sourceCheckout = sourceCommit();
   const manifest = surfaceManifest(SRC);
   const methodSurfaceSha256 = surfaceDigest(SRC, manifest);
+  const agentsManaged = targetManagedAgentsPlan(isInstall);
+  const agentsManagedSuffix = agentsManaged.suffix;
   const writes = new Map();
-  for (const relative of manifest)
+  for (const relative of manifest) {
+    const sourceBytes = fs.readFileSync(path.join(SRC, relative));
     writes.set(relative, {
       kind: "file",
-      bytes: fs.readFileSync(path.join(SRC, relative)),
+      bytes: relative === "AGENTS.md" && agentsManagedSuffix.length > 0
+        ? Buffer.concat([sourceBytes, agentsManagedSuffix])
+        : sourceBytes,
       mode: fs.statSync(path.join(SRC, relative)).mode,
       source: "method",
     });
+  }
   const codexAdapter = codexAdapterPlan();
   if (!codexAdapter.wholeRoot)
     writes.set(codexAdapter.relative, {
@@ -585,7 +700,7 @@ function desiredWrites(markerBytes) {
       source: "codex-adapter",
     });
   writes.set(MARKER, { kind: "file", bytes: markerBytes, mode: GENERATED_FILE_MODE, source: "marker" });
-  return { sourceCheckout, manifest, methodSurfaceSha256, writes, codexAdapter };
+  return { sourceCheckout, manifest, methodSurfaceSha256, agentsManaged, agentsManagedSuffix, writes, codexAdapter };
 }
 
 function candidateRoots(plan) {
@@ -710,7 +825,7 @@ function markerBytes(existing, provenance) {
 }
 
 function transactionPlan(existingMarker) {
-  const plan = desiredWrites(Buffer.alloc(0));
+  const plan = desiredWrites(Buffer.alloc(0), existingMarker === null);
   const marker = markerBytes(existingMarker, plan);
   plan.writes.set(MARKER, { kind: "file", bytes: marker, source: "marker" });
   const primaryRoots = new Map();
@@ -1091,6 +1206,8 @@ function Transaction(plan) {
   this.writes = plan.writes;
   this.manifest = plan.manifest;
   this.methodSurfaceSha256 = plan.methodSurfaceSha256;
+  this.agentsManaged = plan.agentsManaged;
+  this.agentsManagedSuffix = plan.agentsManagedSuffix || Buffer.alloc(0);
   this.sourceCheckout = plan.sourceCheckout;
   this.markerBytes = plan.markerBytes;
   this.codexAdapter = { ...plan.codexAdapter };
@@ -1229,6 +1346,9 @@ Transaction.prototype.prepare = function prepare() {
       !sameSnapshot(snapshotPathState(this.codexAdapter.relative), this.codexAdapter.selectedBefore)) {
     transactionError("refusing: .agents/skills changed while Speck Next was choosing its Codex discovery adapter. Nothing was touched.");
   }
+  if (this.agentsManaged && !sameSnapshot(snapshotAgentsSelection(), this.agentsManaged.selectionBefore)) {
+    transactionError("refusing: AGENTS.md changed while Speck Next was inspecting managed framework blocks. Nothing was touched.");
+  }
   for (const root of this.primaryRoots) buildStageRoot(this, root);
   if (!this.markerCovered) {
     this.markerBefore = snapshotRoot(MARKER, "file");
@@ -1239,7 +1359,7 @@ Transaction.prototype.prepare = function prepare() {
       this.planPreservation(MARKER);
   }
   this.choosePreserveRoot();
-  const stagedDigest = surfaceDigest(this.stageRoot, this.manifest);
+  const stagedDigest = surfaceDigest(this.stageRoot, this.manifest, this.agentsManagedSuffix);
   if (stagedDigest !== this.methodSurfaceSha256)
     transactionError("refusing: the staged method bytes do not match the source method surface. Nothing was touched.");
   if (!this.codexAdapter.wholeRoot)
@@ -1292,6 +1412,9 @@ Transaction.prototype.revalidate = function revalidate() {
     const currentAdapter = snapshotPathState(this.codexAdapter.relative);
     if (!sameSnapshot(currentAdapter, this.codexAdapter.selectedBefore))
       transactionError(`refusing: ${normalizedRelative(this.codexAdapter.relative)} changed while Speck Next was staging the upgrade, so it stopped before replacing anything. Nothing was touched.`);
+  }
+  if (this.agentsManaged && !sameSnapshot(snapshotAgentsSelection(), this.agentsManaged.selectionBefore)) {
+    transactionError("refusing: AGENTS.md changed while Speck Next was staging the upgrade, so it stopped before replacing anything. Nothing was touched.");
   }
 };
 
@@ -1475,7 +1598,7 @@ if (cmd === "install") {
   if (!fs.existsSync(target)) die(`no such directory: ${target}`);
   if (!fs.existsSync(path.join(target, ".git"))) die(`not a git repository: ${targetDisplay} (git init first)`);
   if (fs.realpathSync.native(SRC) === resolvedTarget()) die("refusing: that's the kernel repo itself");
-  if (fs.existsSync(path.join(target, "AGENTS.md")) || fs.existsSync(path.join(target, "CLAUDE.md")))
+  if (!canInstallTargetInstructions(target))
     die(`refusing: ${targetDisplay} already carries agent instructions.\n` +
         `If it's a Speck Next repo, use: npx github:Keegil/speck-next upgrade\n` +
         `If it's an old-Speck or custom repo, converting it is a later version's job. Nothing was touched.`);

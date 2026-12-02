@@ -2,14 +2,12 @@
 
 ## Goal and current result
 
-Speck Next 7.4.0 is published. [PR 2](https://github.com/Keegil/speck-next/pull/2) merged at `3e2944845f6a4f642e742f43bb7bfb3234206fcb`, and the annotated [release tag](https://github.com/Keegil/speck-next/releases/tag/v7.4.0) resolves to that commit. Goals preserve concrete quality requirements through shortening, consequential rewrites receive independent review before activation, and unresolved experience findings inform design work and representative-state checks. [Scope and evidence](work/goal-quality-7.4.md).
+Speck Next 7.5.0 is independently accepted and ready for release publication. Existing `state.md` and `map.md` records are reconciled in place when delivered work completes, supersedes, or redirects tracked items, repository overrides (`AGENTS.override.md`) and host agents coexist without waiving active-record maintenance, and `bin/speck-next.js` preserves delimited Next.js managed blocks in `AGENTS.md` across `install` and `upgrade`. [Scope and checks](work/active-records-7.5.md).
 
 ## Evidence and limits
 
-All 34 deterministic checks passed locally; [hosted merge checks](https://github.com/Keegil/speck-next/actions/runs/40948060283) passed at the release commit. Its installed source is unchanged from independently accepted `38e329e`. Seven bounded native runs include two failed semantic self-checks; the externally reviewed/repaired fixture goal was registered and read back exactly. No general quality or efficiency gain, spontaneous review recruitment, native host reliability or downstream UX improvement is established. [Independent review](docs/reviews/goal-quality-7.4.md).
-
-Odd is upgraded through the published pinned CLI. All nineteen method files match the tag; 1,843 existing owner-file hashes and owner index entries are unchanged. The upgrade is pushed as `27b4963` on Odd's development branch, separately from its three unpublished app commits and dirty product work. Existing data, spending ledger and paused product goal are preserved. Its new 3,702-character goal is independently accepted and saved in `work/odd-goal-2026-10-29-v2.md` at Odd commit `4790b78`; preparation does not activate product work.
+All 35 deterministic checks pass locally (`bash devsuite/run.sh`): nine surface controls, fourteen toolkit controls and twelve installer/upgrade checks, including source and `npm pack` verification of Next.js managed-block preservation, symlink localization, staging-race refusal and malformed-marker refusal. Independent fresh-context review accepted the repaired delta across 98 adversarial scenarios ([review record](docs/reviews/active-records-7.5.md)). Installed surface: 51,458 bytes across nineteen canonical regular files plus marker, five skills and one discovery link. Instruction changes remain guidance rather than a guarantee of autonomous model behavior across every future session.
 
 ## Next action
 
-The next owner-invoked Odd product session consumes the prepared goal. Better product outcomes remain unproved until that work exercises the method; do not infer a UX improvement from an installed version. No method or rollout work remains in this request. See the work record for the observed npm-cache provenance limitation.
+Publish `v7.5.0` on GitHub, verify hosted release checks and tagged `npx -y github:Keegil/speck-next#v7.5.0 upgrade` in adopter repositories.

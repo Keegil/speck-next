@@ -1,6 +1,6 @@
 # State
 
-[Optional handoff for ongoing work. Keep only what helps someone resume.]
+[Optional handoff for ongoing work. Replace superseded progress and next actions in place; move detailed run logs to work/ rather than growing a changelog.]
 
 ## Goal and current result
 

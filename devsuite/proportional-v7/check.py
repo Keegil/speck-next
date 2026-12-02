@@ -252,6 +252,118 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(snapshot(root), before)
         self.assertEqual(list(root.parent.glob(f".{root.name}.speck-next-transaction-*")), [])
 
+    def test_nextjs_managed_blocks_preserved_on_install_and_upgrade(self):
+        rules_block = (
+            "<!-- BEGIN:nextjs-agent-rules -->\n\n"
+            "## This is NOT the Next.js you know\n\n"
+            "Managed by next dev.\n\n"
+            "<!-- END:nextjs-agent-rules -->"
+        )
+        feedback_block = (
+            "<!-- BEGIN:nextjs-agent-feedback -->\n\n"
+            "## Report Next.js feedback\n\n"
+            "<!-- END:nextjs-agent-feedback -->"
+        )
+        baseline = self.repo()
+        self.succeeds(self.cli("install", baseline))
+        canonical_digest = json.loads((baseline / ".claude/speck-next.json").read_text())["methodSurfaceSha256"]
+        canonical_agents = (KERNEL / "AGENTS.md").read_bytes()
+
+        for kernel in (KERNEL, self.packed):
+            with self.subTest(phase="install", kernel=str(kernel)):
+                fresh = self.repo()
+                (fresh / "AGENTS.md").write_bytes((rules_block + "\r\n").encode("utf-8"))
+                self.succeeds(self.cli("install", fresh, kernel=kernel))
+                expected = canonical_agents + ("\n" + rules_block + "\n").encode("utf-8")
+                self.assertEqual((fresh / "AGENTS.md").read_bytes(), expected)
+                marker = json.loads((fresh / ".claude/speck-next.json").read_text())
+                self.assertEqual(marker["methodSurfaceSha256"], canonical_digest)
+                self.stable_retry(fresh, kernel=kernel)
+
+            with self.subTest(phase="upgrade", kernel=str(kernel)):
+                existing = self.repo("7.3.0")
+                prior_agents = (
+                    "# Prettier-reformatted prior Speck Next\r\n\r\n"
+                    + rules_block.replace("\n", "\r\n")
+                    + "\r\r\n"
+                    + feedback_block.replace("\n", "\r\n")
+                    + "\r\r\n"
+                ).encode("utf-8")
+                (existing / "AGENTS.md").write_bytes(prior_agents)
+                self.succeeds(self.cli("upgrade", existing, kernel=kernel))
+                expected = canonical_agents + ("\n" + rules_block + "\n\n" + feedback_block + "\n").encode("utf-8")
+                self.assertEqual((existing / "AGENTS.md").read_bytes(), expected)
+                marker = json.loads((existing / ".claude/speck-next.json").read_text())
+                self.assertEqual(marker["methodSurfaceSha256"], canonical_digest)
+                self.stable_retry(existing, kernel=kernel)
+
+                odd_eol = self.repo("7.3.0")
+                (odd_eol / "AGENTS.md").write_bytes(
+                    ("<!-- BEGIN:nextjs-agent-rules -->\r\r\nBody\r\r\n<!-- END:nextjs-agent-rules -->\r\r\n").encode("utf-8")
+                )
+                self.succeeds(self.cli("upgrade", odd_eol, kernel=kernel))
+                self.stable_retry(odd_eol, kernel=kernel)
+
+            with self.subTest(phase="linked-agents-upgrade", kernel=str(kernel)):
+                linked = self.repo("7.3.0")
+                external = self.base / f"external-agents-{self.sequence}"
+                external.mkdir()
+                external_file = external / "AGENTS.md"
+                external_bytes = ("# Linked prior\n\n" + rules_block + "\n").encode("utf-8")
+                external_file.write_bytes(external_bytes)
+                (linked / "AGENTS.md").symlink_to(external_file)
+                self.succeeds(self.cli("upgrade", linked, kernel=kernel))
+                self.assertEqual(external_file.read_bytes(), external_bytes)
+                self.assertFalse((linked / "AGENTS.md").is_symlink())
+                self.assertEqual((linked / "AGENTS.md").read_bytes(), canonical_agents + ("\n" + rules_block + "\n").encode("utf-8"))
+                self.stable_retry(linked, kernel=kernel)
+
+        custom_plus_managed = self.repo()
+        (custom_plus_managed / "AGENTS.md").write_text("# Custom repo instructions\n\n" + rules_block + "\n")
+        before = snapshot(custom_plus_managed)
+        refused_install = self.cli("install", custom_plus_managed)
+        self.assertNotEqual(refused_install.returncode, 0)
+        self.assertIn("refusing", refused_install.stderr)
+        self.assertEqual(snapshot(custom_plus_managed), before)
+
+        for malformed in (
+            b"<!-- BEGIN:nextjs-agent-rules -->\nunclosed\n",
+            b"<!-- BEGIN:nextjs-agent-feedback --\ntruncated opener\n<!-- END:nextjs-agent-feedback -->\n",
+            b"<!-- NEXT-AGENTS-MD-START -->\nlegacy\n<!-- NEXT-AGENTS-MD-END -->\n",
+            b"<!-- END:nextjs-agent-rules -->\n<!-- BEGIN:nextjs-agent-rules -->\n",
+            (rules_block + "\n" + rules_block + "\n").encode("utf-8"),
+            b"<!-- BEGIN:nextjs-agent-rules -->\xff\x00<!-- END:nextjs-agent-rules -->\n",
+        ):
+            with self.subTest(malformed=malformed[:40]):
+                broken = self.repo("7.3.0")
+                (broken / "AGENTS.md").write_bytes(malformed)
+                self.refuses_untouched(broken)
+
+        # Simulate concurrent framework rewrite of AGENTS.md while .claude is staged
+        # (before buildStageRoot snapshots AGENTS.md). Final revalidation must refuse.
+        raced = self.repo("7.3.0")
+        (raced / "AGENTS.md").write_text("# Old\n\n" + rules_block + "\n")
+        raced_before = snapshot(raced)
+        preload = self.base / "race-preload.cjs"
+        preload.write_text(
+            "const fs = require('fs');\n"
+            "const origLstat = fs.lstatSync;\n"
+            "let injected = false;\n"
+            "fs.lstatSync = function(p, ...rest) {\n"
+            "  const s = String(p);\n"
+            "  if (!injected && s.endsWith('.claude/speck-next.json') && s.includes('.speck-next-transaction-')) {\n"
+            "    injected = true;\n"
+            f"    fs.writeFileSync({json.dumps(str(raced / 'AGENTS.md'))}, {json.dumps('# Concurrent\n\n' + rules_block + '\n\n' + feedback_block + '\n')});\n"
+            "  }\n"
+            "  return origLstat.call(this, p, ...rest);\n"
+            "};\n"
+        )
+        race_env = dict(os.environ, NODE_OPTIONS=f"--require {preload}")
+        race_result = self.cli("upgrade", raced, env=race_env)
+        self.assertNotEqual(race_result.returncode, 0)
+        self.assertIn("refusing", race_result.stderr)
+        self.assertEqual((raced / ".claude/speck-next.json").read_bytes(), raced_before[".claude/speck-next.json"][1])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

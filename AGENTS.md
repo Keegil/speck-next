@@ -58,13 +58,13 @@ Finish when the agreed outcome has adequate evidence for its scope, including wo
 
 `templates/` are starting examples — copy useful fields only; delete the rest.
 
-Keep context small: link to authoritative detail and replace stale guidance. When work needs a handoff, leave the goal, verified progress, open failures, and next command in `state.md`. Verify that handoff against the checkout and runtime.
+Keep context small: link to authoritative detail and replace stale guidance in place. When work needs a handoff, leave the goal, verified progress, open failures, and next command in `state.md`, and verify it against the checkout and runtime. When an existing `state.md` or `map.md` tracks work that this session completes, supersedes, or redirects, update or retire those lines before stopping instead of leaving contradicted next steps or appending a changelog; move detailed run logs to `work/`.
 
 ## Precedence
 
 This page (v7) supersedes **generated procedural obligations** from earlier Speck versions that may still appear in `product.md`, `decisions.md`, or old work files (assessments, mandatory gates, receipt rituals, role call tables). It does **not** supersede explicit current owner promises, constraints, care choices, or evidenced findings. When documents disagree on product truth, `product.md` and `decisions.md` win over other notes. Measured evidence beats documents — fix the loser and cite the finding.
 
-On resume or upgrade, reconcile conflicting procedure in the active records needed for the current task. Replace superseded generated instructions or mark them historical so the next builder can follow one current procedure. Preserve owner choices, protections, open failures, and links to useful history. If a clause's authority is unclear and the difference changes behavior or care, resolve that choice before dependent work. This is a bounded reconciliation of active context, not a repository-wide audit.
+On resume or upgrade, reconcile conflicting procedure in the active records needed for the current task. Replace superseded generated instructions or mark them historical so the next builder can follow one current procedure. Preserve owner choices, protections, open failures, and links to useful history. If a clause's authority is unclear and the difference changes behavior or care, resolve that choice before dependent work. This is a bounded reconciliation of active context, not a repository-wide audit. Repository owner overrides (such as `AGENTS.override.md`) and explicit user instructions govern domain rules and safety gates; custom host agents or phase workflows complement this method rather than waiving active `state.md` or `map.md` maintenance.
 
 ## Concerns, not a fixed staff
 
@@ -86,7 +86,7 @@ Harness choices are hypotheses. Before claiming gains from changed prompts, tool
 
 ## Optional toolkit
 
-`npx -y github:Keegil/speck-next#v7.4.0 tools doctor` checks the bundle; `tools setup` installs it once. Use `tools run <tool> -- <args>` for its pinned versions. Setup owns a separate cache; ordinary method installation stays lightweight. Missing tools do not block the task.
+`npx -y github:Keegil/speck-next#v7.5.0 tools doctor` checks the bundle; `tools setup` installs it once. Use `tools run <tool> -- <args>` for its pinned versions. Setup owns a separate cache; ordinary method installation stays lightweight. Missing tools do not block the task.
 
 Choose the tool for the question: **rg** for exact text, **jq** for selected JSON fields, **Graft** for signatures and caller navigation, **ast-grep** for structural searches or reviewed rewrites, **RTK** for selected readable summaries of noisy output. A known file often needs only a targeted read. Reuse project tests, types, linters and browser tools.
 
