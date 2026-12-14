@@ -86,3 +86,19 @@ the checkout, ran both upgrades and confirmed the final zero exit from
 (9 surface controls, 1 preview control, 3 compression tests, 5 trace
 tests, 14 toolkit tests and 12 installer tests). No hosted check or
 public distribution is implied by this result.
+
+## Published package
+
+The [branch checks](https://github.com/Keegil/speck-next/actions/runs/49262143603)
+and [main checks](https://github.com/Keegil/speck-next/actions/runs/49262489497)
+passed on the same commit, including the live toolkit smoke test.
+The annotated [v7.6.0 release](https://github.com/Keegil/speck-next/releases/tag/v7.6.0)
+points to `0ac69a2c56e2f500a42b1dcb6e9e14ac5bed0995`. GitHub reported
+it as the latest public release.
+
+Separate empty npm caches outside the checkouts resolved the pinned
+GitHub install and upgrade commands to that commit. On Node 24.0.2 and
+npm 11.4.0 both matched all nineteen method files and the expected digest
+and discovery link. The project installed from the 7.5.0 tag retained
+five owner files, staged and unstaged work and its Next.js block. A repeat
+upgrade kept the same marker. Both projects were disposable fixtures.
