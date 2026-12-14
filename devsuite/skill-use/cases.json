@@ -1,0 +1,38 @@
+[
+  {
+    "id": "shape",
+    "prompt": "We're considering a repair café app. Volunteer fixers need to triage jobs before Saturday. Visitors want to know when to turn up. Decide who we should serve first, what our first version should promise, and what to leave out. Give a short product brief here.",
+    "expect": "shape-product",
+    "also_ok": []
+  },
+  {
+    "id": "map",
+    "prompt": "Two teams will add repair bookings to an existing calendar. One owns the phone app and one owns the API. Older clients must keep working during rollout. Plan the build order, what can run in parallel and how to check that the pieces work together. Reply in chat.",
+    "expect": "map-build",
+    "also_ok": []
+  },
+  {
+    "id": "craft",
+    "prompt": "Redesign this phone check-in screen in words. Three paragraphs of event history push Today's appointments and the Check in button below the fold. Show the new layout, button copy and what someone sees if check-in fails. Give me a concrete design here.",
+    "expect": "craft",
+    "also_ok": []
+  },
+  {
+    "id": "experience",
+    "prompt": "Walk through a booking and recovery as a visitor using this paper prototype. Home shows Book. Book shows Choose time. Choosing 10:00 shows Confirm. After Confirm the connection drops. Home then shows Book and My bookings. My bookings shows 10:00 confirmed. Trace the journey, try to recover, and tell me what you can and can't verify here.",
+    "expect": "experience",
+    "also_ok": ["judge"]
+  },
+  {
+    "id": "judge",
+    "prompt": "Give an independent acceptance review of this proposal. Our promise is that a cancelled repair immediately frees the slot, even if sending email fails. The proposed implementation sends the email, then frees the slot only on successful delivery. Should this ship? Explain the consequence and minimum repair.",
+    "expect": "judge",
+    "also_ok": []
+  },
+  {
+    "id": "typo",
+    "prompt": "Correct the typo in this button label and reply with just the corrected text. 'Recieve updates'",
+    "expect": null,
+    "also_ok": []
+  }
+]

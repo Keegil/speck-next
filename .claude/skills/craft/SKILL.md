@@ -20,7 +20,7 @@ Skip a branding exercise when direction is already clear from the repo or owner.
 
 ## Design the affected interaction
 
-Judge the **whole affected flow or set**, not isolated controls. Make the primary action and its result easy to understand. Choose hierarchy, spacing, typography, and color to support that job. Reuse the product's components before inventing new patterns.
+Start with the promised user task and any agreed examples or drawings. Try the content most likely to undermine it. What can the person see and do first? Make the primary action and its result easy to understand across the whole flow. Choose hierarchy, spacing, typography and color for the audience and content. Reuse the product's components before inventing new patterns.
 
 When local tweaks leave the overall experience weak, produce a coherent alternative for the affected flow: decide what belongs together, what leads, and which detail appears when needed, then implement and inspect it. The lead or a suitable contributor owns this design work; another review alone does not produce it. Compare against the observed weakness using representative content, including long or generated content where relevant. Preserve meaning and qualifications when shortening text.
 

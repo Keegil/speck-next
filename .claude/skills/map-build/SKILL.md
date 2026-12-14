@@ -12,7 +12,8 @@ Produce an order that lets builders make useful progress and integrate their wor
 - Cut work into increments with observable results, each a coherent user job when possible. Include design and refinement in the work that exposes a surface. For each, identify what it delivers, what it depends on, and the checks that establish behavior and relevant workmanship. Add an owner when delegating.
 - Prefer an early complete user job or real dependency round-trip. Put uncertain assumptions where they can be tested cheaply before other work relies on them.
 - Resolve routine sequencing from the dependencies. Bring consequential architecture, product scope, or care-level choices to the owner with a recommendation; preserve decisions already made.
-- Before closing the plan, compare it with the actual request: what is covered, deferred, or missing? Include existing behavior that a migration must preserve. Counting headings is not evidence of coverage.
+- Follow each consequential promise from its source to the work that delivers it and the check that could disprove it. If several pieces contribute, put the check where they meet. Reuse existing examples, designs, tests and identifiers. Check that the next builder can open the relevant sources and that they still apply.
+- Compare the plan with the request. What is missing, deferred or unsupported by the request? Include existing behavior a migration must preserve. A reference can be present while the plan contradicts it.
 
 If the cut or ordering remains unclear, use the relevant [mapping questions](references/questions.md). Bring specialist judgment only for uncertainty that can change the plan.
 

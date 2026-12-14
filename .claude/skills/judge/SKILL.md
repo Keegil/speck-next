@@ -1,6 +1,6 @@
 ---
 name: judge
-description: Independently review a change or proposal against the user's intent and evidence. Use for substantive code, product decisions, plans, or an explicit acceptance review; obvious typo and formatting fixes need only local checks.
+description: Use for an independent review, a ship decision, or checking a plan, goal rewrite, proposal or implementation against the original request. Obvious typo and formatting fixes need only local checks.
 ---
 
 # Decide whether the work meets the request
@@ -9,7 +9,9 @@ Review a result you did not author or contribute to. If you contributed, your ch
 
 ## Establish the claim and subject
 
-Read the user's request, applicable promises and decisions, and the result itself. Treat contributor notes as claims to investigate. Missing `product.md` does not prevent review; the request and relevant existing behavior may supply the criteria.
+Start with the user's request and applicable decisions. Derive the checks that matter before reading the contributor's summary. Compare them with the result itself. If `product.md` is absent, use the request and relevant existing behavior.
+
+For a shortened goal or instruction, read the original first. Pick out the conditions that make each promise testable, including how much effort the user should need. Then open the rewrite. Locate each equivalent or identify what was lost. Try a case the new wording permits that the source rules out. Check the reverse as well. Accept equivalent phrasing. A shared term, identifier or link cannot rescue a missing condition. Report a loss only when you can explain what someone could now do differently.
 
 For code, identify the task's base and reviewed head. Inspect the full net diff and any claimed working-tree changes; the last commit alone can hide earlier defects. Keep relevant unchanged code and running behavior available. Tie findings to the version actually inspected.
 

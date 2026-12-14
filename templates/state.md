@@ -8,7 +8,7 @@
 
 ## Evidence and limits
 
-[Build, commit, or working-tree snapshot and relevant content states checked. Runs, observations, review status (including rejected or unreviewed work), and untested claims.]
+[For each important promise at risk, keep its source and the check the next builder can repeat. What was expected, on which build and in which conditions? What actually happened? Include review status, rejected work and untested claims.]
 
 ## Open issues
 

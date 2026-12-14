@@ -21,6 +21,8 @@ No vocabulary lesson. The agent used the real product while building.
 
 **Records when they earn their keep.** `product.md`, `map.md`, `state.md`, `decisions.md`, `work/` as needed. Templates are starting examples — keep useful fields only.
 
+**A check that survives a handoff.** If a class changes time, a returning participant should see the new time even after opening yesterday's link. Put that example in the task or test the next builder will use. Open the old link and report what it shows. A successful edit in the organizer's calendar answers only half the question.
+
 **Expertise when uncertainty is costly.** Product, Business, Experience, and Engineering are lenses, not four mandatory meetings per task. Separate judgment before landing **substantive** changes; trivial reversible fixes get a targeted check. More testers, judges, or specialists appear when distinct risk demands them — not as a fixed panel.
 
 **Real use and honest evidence.** Build on the running surface. Ordinary work refines demonstrated roughness within scope before calling user-visible results done. Independent reviewers may exercise and accept in one fresh context. Token totals inform cost; they do not pass or fail the product.
@@ -33,15 +35,15 @@ Hard limits and promises: [CONTRACT.md](CONTRACT.md). Evidence and limits: [capa
 
 ## Status
 
-Current version: **7.5.0**. Existing `state.md` and `map.md` entries are reconciled in place when delivered work completes, supersedes, or redirects tracked items, repository overrides (`AGENTS.override.md`) and host agents coexist without waiving active-record maintenance, and `install`/`upgrade` preserve delimited Next.js managed blocks in `AGENTS.md`. [Scope, checks and limitations](work/active-records-7.5.md). Earlier [7.4 goal-quality guidance](work/goal-quality-7.4.md), [workflow guidance](work/workflows-7.3.md), [continuation evidence](work/continuation-7.2.md), [execution-quality trials](work/quality-default-2026-10.md) and [toolkit verification](work/toolkit-7.1.md) retain their original scope.
+Current version: **7.6.0**. When a product promise could get lost in a handoff, carry a concrete check through to the running product. A shortened goal can use different words and still preserve the promise. A reference to a requirement can hide a change in meaning. [What we checked](work/product-checks-7.6.md). Earlier [7.5 installation and active records](work/active-records-7.5.md), [7.4 goal quality](work/goal-quality-7.4.md) and [toolkit verification](work/toolkit-7.1.md) retain their original scope.
 
 ## Install and check
 
 Have Node.js/npm and Git available. The target directory must already exist and be a Git repository. For a new project, create it and run `git init` there first. Install into a fresh repository; use upgrade for a repository that already has a Speck Next marker.
 
 ```sh
-npx -y github:Keegil/speck-next#v7.5.0 install /path/to/repo
-npx -y github:Keegil/speck-next#v7.5.0 upgrade /path/to/repo
+npx -y github:Keegil/speck-next#v7.6.0 install /path/to/repo
+npx -y github:Keegil/speck-next#v7.6.0 upgrade /path/to/repo
 ```
 
 ## Optional toolkit
@@ -49,14 +51,14 @@ npx -y github:Keegil/speck-next#v7.5.0 upgrade /path/to/repo
 Set up the tools once, then use them where they help. The manager supports macOS and Linux on arm64/x64. It requires Node.js 20 or newer, npm, Git, `tar`, `unzip`, and network access for downloads; Linux needs glibc for some binaries. Graft's native dependencies may require a compiler toolchain and Python. Normal method installation does not download the toolkit. Windows setup is not supported in this release.
 
 ```sh
-npx -y github:Keegil/speck-next#v7.5.0 tools setup
-npx -y github:Keegil/speck-next#v7.5.0 tools doctor
-npx -y github:Keegil/speck-next#v7.5.0 tools run rg -- -n 'customerId' src
-npx -y github:Keegil/speck-next#v7.5.0 tools run jq -- '.version' package.json
-npx -y github:Keegil/speck-next#v7.5.0 tools run graft -- build .
-npx -y github:Keegil/speck-next#v7.5.0 tools run graft -- skeleton src/example.ts .
-npx -y github:Keegil/speck-next#v7.5.0 tools run ast-grep -- run --lang ts --pattern 'console.log($$$ARGS)' src
-npx -y github:Keegil/speck-next#v7.5.0 tools run rtk -- git status
+npx -y github:Keegil/speck-next#v7.6.0 tools setup
+npx -y github:Keegil/speck-next#v7.6.0 tools doctor
+npx -y github:Keegil/speck-next#v7.6.0 tools run rg -- -n 'customerId' src
+npx -y github:Keegil/speck-next#v7.6.0 tools run jq -- '.version' package.json
+npx -y github:Keegil/speck-next#v7.6.0 tools run graft -- build .
+npx -y github:Keegil/speck-next#v7.6.0 tools run graft -- skeleton src/example.ts .
+npx -y github:Keegil/speck-next#v7.6.0 tools run ast-grep -- run --lang ts --pattern 'console.log($$$ARGS)' src
+npx -y github:Keegil/speck-next#v7.6.0 tools run rtk -- git status
 ```
 
 | Tool | Useful for |
@@ -76,5 +78,7 @@ Setup retains successful installs if another tool fails and reports a nonzero re
 `tools doctor --json` probes versions and returns machine-readable status, with exit 1 when the complete managed bundle is unavailable. It does not install or repair anything. `tools remove` renames the owned cache to a reported retired directory for recovery; it does not reclaim its disk space or delete existing installations, vendor runtime state or project indexes. Exact versions, sources, licenses and download hashes live in [the manifest](bin/toolkit-manifest.json). Availability and smaller outputs do not establish whole-task token savings.
 
 ## Development
+
+To evaluate the method itself, [observe which skills the host uses](devsuite/skill-use/README.md), [compare shortened instructions](devsuite/goal-quality/README.md#shortening-instructions-skills-or-goals) or [try a handoff between two sessions](devsuite/continuation/handoff/README.md). The local checks run on supplied text and traces. Running an agent is a separate experiment.
 
 `bash devsuite/run.sh` checks release consistency, skill metadata, references, discovery, footprint, toolkit failure paths, and method install/upgrade preservation. These deterministic checks make no model calls or tool downloads. `python3 devsuite/toolkit-smoke.py` exercises the real downloads and all five tools in a temporary cache. Historical model campaigns require `--legacy`; their old fixed-team expectations do not govern v7.

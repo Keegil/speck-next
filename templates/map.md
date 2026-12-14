@@ -4,7 +4,7 @@
 
 ## Ordered work
 
-- **[Increment]:** [Observable result. Dependencies. Consumer and remaining step to use supporting work, when relevant. Check that will establish it works. Owner when delegated.]
+- **[Increment]** — [Result and source. Dependencies. Consumer and remaining step for supporting work. Check under realistic conditions, expected outcome and behavior to preserve. Owner when delegated. Who runs the check when the parts meet?]
 
 ## Shared interfaces
 

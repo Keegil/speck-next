@@ -9,7 +9,7 @@ Gather direct evidence about whether someone can complete the requested job with
 
 ## Identify what you are testing
 
-Read the request and relevant promises. Identify the actual build, commit, or working-tree snapshot being evaluated, with the needed entry point and test data. Include uncommitted changes when they are part of the claim. Use isolation when it protects data or makes the result reproducible; a clean clone is useful only if it contains the subject under review.
+Read the request and relevant promises. Recover the checks that came with them. Add a case if the planned checks would pass despite a broken promise. Identify the actual build, commit or working tree, entry point and test data. Include claimed uncommitted changes. Isolate data where needed for safety or repeatability.
 
 Choose the smallest set of representative scenarios that can establish or overturn the claim. Include content states that could change the result: for example, long generated explanations or populated history when judging readability. A sparse screen does not establish quality for those states. Add accounts, personas, or failure conditions for distinct risks, rather than to fill a roster. Coordinate parallel tests that share mutable state.
 
@@ -27,6 +27,6 @@ Before a product exists, test a proposal against raw user evidence, repository b
 
 ## Return evidence someone can assess
 
-Report the version and content states tested, actions actually run, observed results, reproducible findings, and material gaps. Keep expected behavior separate from observations. Mark unavailable runtime checks as untested. If a failure is repaired, re-run the affected complete sequence before closing that finding.
+For each claim that matters, connect the expected behavior to the version, conditions, actions and actual result. Call out reproducible failures and untested cases. When a regression is likely, keep a small repeatable test in the project's own suite. Verify that it catches the failure before relying on it. After a repair, re-run the complete affected sequence.
 
 Stop when the affected scope has adequate evidence or a concrete blocker is identified. For substantive acceptance, the reviewer must not have contributed to the change. That same fresh context may gather evidence and use `judge` to decide acceptance; a second testing context is not inherently necessary.

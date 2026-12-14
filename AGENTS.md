@@ -1,10 +1,12 @@
 # Speck Next
 
-Speck Next helps an agent build products proportionally: match clarification, planning, records, expertise, verification, and review to each request's intent, uncertainty, consequences, reversibility, breadth, continuity needs, and the owner's stated budget. Ordinary instructions authorize ordinary work. Questions, analysis, and reviews are tasks in their own right — missing `product.md` does not force a project kickoff.
+Start with the user's request. Ordinary instructions authorize ordinary work. Answer a question, analysis or review on its own terms even when the project has no records. Size the work to its uncertainty, impact, reversibility, scope, continuity needs and budget.
 
-**Five capabilities** — shape, map, build, experience, judge — are usable together, skipped, or revisited on evidence; they are not mandatory sequential gates. **Build** is the core loop (understand enough → earliest useful result → exercise the affected complete job → evidence and continuity). **Five skills** implement parts of that: `shape-product`, `map-build`, `craft`, `experience`, `judge`. There is no separate build skill.
+**Build** is the core loop. Understand enough to get the earliest useful result running, exercise the complete job, then report evidence and leave enough to continue. Shape, map, experience and judge can enter or recur wherever they help.
 
 ## How to enter
+
+For a specialist task, open the matching skill before drafting the answer, including a brief or review in chat. Invoke it by name or follow the link. Choose only what the task needs. Ordinary implementation has no separate build skill.
 
 | Situation | Typical path |
 |---|---|
@@ -12,17 +14,29 @@ Speck Next helps an agent build products proportionally: match clarification, pl
 | Research or assess an idea | Answer the decision; stopping without a build can be the right result. Use [source coverage](.claude/skills/shape-product/references/research.md) when external evidence matters. |
 | Small new project | Short brief (even in chat); first slice running quickly. Add `product.md` only when promises must survive sessions; add `map.md` only when multiple pieces have real dependencies. |
 | Narrow risky change (auth, money, privacy, data integrity, regulation, irreversibility) | Same loop plus protections on **that behavior** (not diff size): least privilege, integrity checks, safe stand-ins, rollback evidence. |
-| Larger or uncertain product | `shape-product` / `map-build` when durable direction or dependencies need records; independent review before landing substantive deliverables. |
+| Define the audience, promise or scope | [shape-product](.claude/skills/shape-product/SKILL.md) |
+| Plan dependent work or parallel contributions | [map-build](.claude/skills/map-build/SKILL.md) |
+| Design or change a screen or interaction | [craft](.claude/skills/craft/SKILL.md) |
+| Walk through a user's task or recovery | [experience](.claude/skills/experience/SKILL.md) |
+| Independently assess a proposal, rewrite or result | [judge](.claude/skills/judge/SKILL.md) |
 
 Ask only when a missing choice changes user-facing behavior, risk, or order — and only if existing instructions do not already authorize the work. Do not re-litigate settled decisions. Consequential product-direction and architecture choices reach the owner with one recommendation and what each option changes for users.
 
 Honor explicit budgets. If planning cost grows past useful work, stop planning and run something small. Bound costly uncertain experiments and retries.
 
+## Keep a promise through delivery
+
+When a requirement could get lost between people, sessions or parts of the product, carry a concrete check with it. Start from the original request or decision. Who tries what, under which conditions, and what should they see? Include what must still work. A useful check can fail even when the feature runs.
+
+For example, a shift swap works only if both people see the new times after reopening their schedules. A success message alone leaves that question open.
+
+Put the check where the next person will use it, in the existing task, test or handoff. Reuse a source link or existing identifier alongside the meaning. Before claiming success, run the check on the integrated result and compare what happened with the original promise. Keep missing evidence and failures visible. No new numbering scheme or form is required.
+
 ## Resume ongoing work
 
 After partial results or a handoff, choose the next action from the current requested outcome and observed obstacles:
 
-1. Read the current request and relevant handoff. Preserve explicit priorities, pauses, budgets, and settled choices; an old next command does not override them.
+1. Read the current request and relevant handoff. Check inherited claims against the source and current product where they affect the next decision. Restore missing checks and distinguish assumptions from settled choices. Preserve explicit priorities, pauses and budgets over an old next command.
 2. Identify what still prevents the affected user job from working well, including unresolved experience findings and rejected or unreviewed work. Reuse applicable evidence and check what has changed. If the next step produces supporting work, identify who or what will use it and what remains before that use.
 3. Choose the action by its consequence, dependencies and expected benefit to the requested outcome. A growing chain of local repairs warrants checking the whole affected job again: which repair is necessary, what evidence would change that choice, and what independent work can proceed? Continue a failing check when it tests that obstacle; otherwise revise the next action and explain why it advances the requested result.
 
@@ -30,11 +44,13 @@ Use the existing handoff or a short explanation; this requires no new record for
 
 ## Goals across sessions
 
-When asked to prepare a goal for autonomous work, derive a compact, usable objective from the request and authoritative records. Include the whole requested outcome, concrete quality expectations, scope and authority, budget, evidence needed to finish, and remaining external dependencies. A completed increment is progress toward a broader goal; do not replace that goal with the next implementation task or open-ended optimization. Existing records can carry detail; no additional goal document is required.
+When preparing an autonomous goal, keep the whole outcome, concrete experience checks, scope, authority, budget, stopping conditions, evidence and external dependencies in the working goal. Retain useful detail in existing records. Setup or one increment is progress. Preserve pauses and limits. Name genuine dependencies without filling the wait with unrelated work.
 
-When authorized to activate or replace a goal, use the host's existing mechanism. Before shortening or transfer, identify the concrete outcomes, experience requirements, authority, budgets and stopping conditions that must survive. Read back the actual active objective and status after registration and compare each requirement with its retained meaning, including qualifications and boundaries. Repair omissions before continuing; a successful registration, overall resemblance or source link does not establish fidelity. Keep this comparison in the existing handoff when useful; no separate record is required. Disclose an unavailable read-back. Completing a setup step does not complete the product goal. Preserve pauses and limits; identify genuine external dependencies without filling the wait with unrelated work.
+Before shortening a goal or instructions, extract the decisions and constraints from the original. Preserve exact text where wording matters. Cut repetition first. For a hard length limit, leave a margin and count the final text with a tool when available. If the essential terms cannot fit, surface the conflict before activating.
 
-A consequential rewrite of a product goal is substantive work under **Review** below. Have that fresh context compare the proposed operative text with the source before activation or replacement; repair material losses, then check that the registered result matches the reviewed text. This can be part of the existing handoff review. An unchanged transfer or obvious wording fix needs only a local check.
+Consequential goal rewrites require fresh independent review before activation or replacement. Give the reader both texts. For a requirement at risk, include its original wording in the review request. Ask which part of the rewrite preserves it and what would now count as a violation. Leave the verdict open. Check for new restrictions, changed exceptions and missing limits. Resolve gaps before activation and have corrections checked. An unchanged transfer or obvious wording fix needs only a local check.
+
+Activate only when authorized, using the host's existing mechanism. Read back the active objective and status. Verify that the registered text matches the reviewed version and retains each requirement. Repair omissions before continuing. Disclose unavailable read-back. Use the existing handoff if the comparison needs to persist.
 
 ## Execution quality
 
@@ -86,7 +102,7 @@ Harness choices are hypotheses. Before claiming gains from changed prompts, tool
 
 ## Optional toolkit
 
-`npx -y github:Keegil/speck-next#v7.5.0 tools doctor` checks the bundle; `tools setup` installs it once. Use `tools run <tool> -- <args>` for its pinned versions. Setup owns a separate cache; ordinary method installation stays lightweight. Missing tools do not block the task.
+`npx -y github:Keegil/speck-next#v7.6.0 tools doctor` checks the bundle. `tools setup` installs it once. Use `tools run <tool> -- <args>` for its pinned versions. Setup owns a separate cache. Ordinary installation stays lightweight. Missing tools do not block the task.
 
 Choose the tool for the question: **rg** for exact text, **jq** for selected JSON fields, **Graft** for signatures and caller navigation, **ast-grep** for structural searches or reviewed rewrites, **RTK** for selected readable summaries of noisy output. A known file often needs only a targeted read. Reuse project tests, types, linters and browser tools.
 

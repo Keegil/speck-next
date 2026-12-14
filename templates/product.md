@@ -12,7 +12,7 @@
 
 ## Across the whole product
 
-[What must stay true, how the design produces it, and a situation that would demonstrate it.]
+[What must stay true, its source and how the design delivers it. Who tries what, in which situation? What would show that the promise was missed?]
 
 ## Experience
 

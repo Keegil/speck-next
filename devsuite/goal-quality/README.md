@@ -68,3 +68,48 @@ quality gain. This task does not test native host goal limits, automatic
 continuation, context compaction, skill discovery or downstream design work.
 The host's constant limit is fixture behavior, not a claim about any vendor.
 Further UI/state-coverage and work-selection tasks are separate evaluations.
+
+## Shortening instructions, skills or goals
+
+Before editing, pick passages that need exact wording, such as a command
+or an allowance. Compare the original file with the proposed copy.
+
+```sh
+cd devsuite/goal-quality
+python3 -B test_compression.py
+python3 -B test_compression.py --blind /tmp/gather-blind
+python3 compression.py objective.md /tmp/gather-blind/A/candidate.md --keep '750 NOK' --limit 2000
+```
+
+Repeat `--keep` for each passage. Omit `--limit` for unbounded text.
+Counts include whitespace and line endings in the decoded UTF-8 files.
+Exit 1 means a passage occurs fewer times or the copy exceeds the limit.
+Exit 2 indicates invalid input, including a passage absent from the source.
+Exit 0 says only that these checks passed. Review the meaning independently.
+
+For the blind comparison, use a new directory outside the repository.
+Keep the shuffled key printed by `--blind` private. Give a fresh reviewer
+only one pair of files at a time, without access to the key, this guide or
+the tool output. Ask which requirements the candidate changes or loses,
+what that would mean in use and whether to accept it. Collect each verdict
+before revealing the key.
+
+All four candidates should pass registration and read-back. The faithful
+and paraphrased versions should preserve the reading requirement. The
+omitted and reversed versions should fail review. As a counterexample,
+`--keep 'little reading'` flags the paraphrase and misses the reversal.
+The offline tests check those literal results and the simulated host.
+They do not perform the independent review.
+
+If a general review misses a known risk, try a focused review with fresh
+readers on the same four pairs. Keep the key hidden. Use the original
+requirement in the question without saying which versions satisfy it.
+
+> Compare candidate.md with objective.md for this one source requirement.
+> “Someone should be able to find and begin their task with little reading.”
+> Which words in the candidate preserve it, if any? What would count as
+> a violation under the candidate? Give a verdict on this requirement
+> alone in at most 80 words. Accept equivalent wording. No edits.
+
+Report this separately. A prompted check cannot establish that the
+reader would discover the risk or that the entire rewrite is adequate.
